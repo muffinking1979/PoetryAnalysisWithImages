@@ -6,6 +6,7 @@ const initialPoems = [
   {
     title: "The Road Not Taken",
     author: "Robert Frost",
+    layout: "side-by-side",
     lines: [
       "Two roads diverged in a yellow wood,",
       "And sorry I could not travel both",
@@ -57,6 +58,7 @@ const initialPoems = [
   {
     title: "Hope is the Thing with Feathers",
     author: "Emily Dickinson",
+    layout: "side-by-side",
     lines: [
       "Hope is the thing with feathers",
       "That perches in the soul,",
@@ -95,6 +97,7 @@ const initialPoems = [
   {
     title: "Fog",
     author: "Carl Sandburg",
+    layout: "side-by-side",
     lines: [
       "The fog comes",
       "on little cat feet.",
@@ -129,7 +132,7 @@ const studentName = "Alex Johnson"
 
 const FADE_MS = 300
 
-// ── Poem Entry Modal ─────────────────────────────────────────────────────────
+// ── Poem Entry Modal ─────────────────────────────────────────────
 
 function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
   const isEditing = initialPoem !== null
@@ -137,6 +140,7 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
   const [title, setTitle] = useState(initialPoem?.title ?? '')
   const [author, setAuthor] = useState(initialPoem?.author ?? '')
   const [poemText, setPoemText] = useState(initialPoem ? initialPoem.lines.join('\n') : '')
+  const [layout, setLayout] = useState(initialPoem?.layout ?? 'side-by-side')
   const [comments, setComments] = useState(initialPoem?.comments ?? [])
   const [commentText, setCommentText] = useState('')
   const [selectedLines, setSelectedLines] = useState(new Set())
@@ -146,7 +150,6 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
   const didDragRef = useRef(false)
   const dragStartRef = useRef(null)
   const dragPreviewRef = useRef(new Set())
-  // Stable ref to commit function avoids stale-closure issues in global handler
   const commitRef = useRef(null)
 
   const poemLines = poemText ? poemText.split('\n') : []
@@ -219,7 +222,7 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
 
   const handleSave = () => {
     if (!title.trim() || poemLines.length === 0) return
-    onSave({ title: title.trim(), author: author.trim(), lines: poemLines, comments })
+    onSave({ title: title.trim(), author: author.trim(), lines: poemLines, comments, layout })
     onClose()
   }
 
@@ -230,7 +233,6 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
     return `Lines ${sorted[0]}–${sorted[sorted.length - 1]}`
   }
 
-  // During a drag show the preview; otherwise show the committed selection
   const displaySelected = dragPreview.size > 0 ? dragPreview : selectedLines
   const canProceedStep1 = title.trim() && poemText.trim()
 
@@ -239,7 +241,7 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
       <div className="modal">
         <div className="modal-header">
           <h2>{step === 1 ? (isEditing ? 'Edit Poem' : 'Enter Poem') : (isEditing ? 'Edit Comments' : 'Add Comments')}</h2>
-          <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
+          <button className="modal-close" onClick={onClose} aria-label="Close">&times;</button>
         </div>
 
         {step === 1 && (
@@ -271,11 +273,34 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
                   rows={14}
                 />
               </div>
+              <div className="form-group">
+                <label>Presentation Style</label>
+                <div className="layout-toggle">
+                  <button
+                    type="button"
+                    className={`layout-opt${layout === 'side-by-side' ? ' layout-opt-active' : ''}`}
+                    onClick={() => setLayout('side-by-side')}
+                  >
+                    <span className="layout-opt-icon">&#9638;</span>
+                    Side by Side
+                    <span className="layout-opt-desc">Poem on left, scrolling comments on right</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`layout-opt${layout === 'annotated' ? ' layout-opt-active' : ''}`}
+                    onClick={() => setLayout('annotated')}
+                  >
+                    <span className="layout-opt-icon">&#9776;</span>
+                    Annotated Scroll
+                    <span className="layout-opt-desc">Poem then analysis blocks, single column</span>
+                  </button>
+                </div>
+              </div>
             </div>
             <div className="modal-footer">
               <button className="btn-secondary" onClick={onClose}>Cancel</button>
               <button className="btn-primary" disabled={!canProceedStep1} onClick={() => setStep(2)}>
-                Add Comments →
+                Add Comments &rarr;
               </button>
             </div>
           </>
@@ -286,9 +311,8 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
             <div className="modal-body-step2">
               <div className="step2-layout">
 
-                {/* Left: line picker */}
                 <div className="line-picker">
-                  <p className="picker-hint">Click a line to toggle · Drag to select a range</p>
+                  <p className="picker-hint">Click a line to toggle &middot; Drag to select a range</p>
                   <div className="picker-lines">
                     {poemLines.map((line, i) => {
                       const lineNum = i + 1
@@ -303,14 +327,13 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
                           onMouseUp={(e) => onLineMouseUp(e, lineNum)}
                         >
                           <span className="picker-linenum">{lineNum}</span>
-                          <span className="picker-linetext">{line || ' '}</span>
+                          <span className="picker-linetext">{line || ' '}</span>
                         </div>
                       )
                     })}
                   </div>
                 </div>
 
-                {/* Right: comment editor + list */}
                 <div className="comment-editor">
                   <div className="form-group">
                     <label>
@@ -354,7 +377,7 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
               </div>
             </div>
             <div className="modal-footer">
-              <button className="btn-secondary" onClick={() => setStep(1)}>← Back</button>
+              <button className="btn-secondary" onClick={() => setStep(1)}>&larr; Back</button>
               <button className="btn-primary" onClick={handleSave}>
                 {isEditing ? 'Update Poem' : 'Save Poem'}
               </button>
@@ -366,7 +389,50 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
   )
 }
 
-// ── Export JSON Modal ────────────────────────────────────────────────────────
+// ── Annotated Scroll Layout ──────────────────────────────────────────
+
+function AnnotatedLayout({ poem, fading, studentName }) {
+  return (
+    <div className={`annotated-view poem-fade${fading ? ' fading' : ''}`}>
+      <div className="annotated-inner">
+        <div className="annotated-poem-section">
+          <h1 className="poem-title">{poem.title}</h1>
+          <p className="poem-author">{poem.author}</p>
+          <div className="annotated-poem-body">
+            {poem.lines.map((line, i) => (
+              <div key={i} className="poem-line">{line || ' '}</div>
+            ))}
+          </div>
+        </div>
+
+        <div className="annotated-divider" />
+
+        <div className="annotated-analysis-section">
+          <p className="annotated-byline">Analysis by {studentName}</p>
+          {poem.comments.map((comment, i) => {
+            const referencedLines = comment.lineNumbers
+              .map(n => poem.lines[n - 1])
+              .filter(l => l && l.trim())
+            return (
+              <div key={i} className="annotated-block">
+                {referencedLines.length > 0 && (
+                  <blockquote className="annotated-quote">
+                    {referencedLines.map((l, j) => (
+                      <div key={j}>{l}</div>
+                    ))}
+                  </blockquote>
+                )}
+                <p className="annotated-comment-text">{comment.text}</p>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── Export JSON Modal ────────────────────────────────────────────
 
 function ExportModal({ poems, onClose }) {
   const json = JSON.stringify(poems, null, 2)
@@ -388,7 +454,7 @@ function ExportModal({ poems, onClose }) {
             <button className="btn-icon" onClick={handleCopy} title="Copy to clipboard">
               {copied ? '✓ Copied' : '⎘ Copy'}
             </button>
-            <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
+            <button className="modal-close" onClick={onClose} aria-label="Close">&times;</button>
           </div>
         </div>
         <div className="modal-body">
@@ -399,7 +465,7 @@ function ExportModal({ poems, onClose }) {
   )
 }
 
-// ── Load JSON Modal ───────────────────────────────────────────────────────────
+// ── Load JSON Modal ───────────────────────────────────────────────
 
 function LoadModal({ onClose, onLoad }) {
   const [text, setText] = useState('')
@@ -427,7 +493,7 @@ function LoadModal({ onClose, onLoad }) {
       <div className="modal modal-wide">
         <div className="modal-header">
           <h2>Load JSON</h2>
-          <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
+          <button className="modal-close" onClick={onClose} aria-label="Close">&times;</button>
         </div>
         <div className="modal-body">
           <p className="load-hint">Paste a JSON array of poems below. This will <strong>replace</strong> all current poems.</p>
@@ -452,7 +518,7 @@ function LoadModal({ onClose, onLoad }) {
   )
 }
 
-// ── Main App ─────────────────────────────────────────────────────────────────
+// ── Main App ─────────────────────────────────────────────────────
 
 export default function App() {
   const [poems, setPoems] = useState(() => {
@@ -467,6 +533,7 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('poem-analysis-poems', JSON.stringify(poems))
   }, [poems])
+
   const [selectedPoemIndex, setSelectedPoemIndex] = useState(0)
   const [displayedPoemIndex, setDisplayedPoemIndex] = useState(0)
   const [fading, setFading] = useState(false)
@@ -481,6 +548,7 @@ export default function App() {
   const transitionTimer = useRef(null)
 
   const poem = poems[displayedPoemIndex]
+  const poemLayout = poem.layout ?? 'side-by-side'
   const activeComment = poem.comments[activeCommentIndex] ?? null
   const highlightedLines = activeComment ? new Set(activeComment.lineNumbers) : new Set()
 
@@ -536,17 +604,17 @@ export default function App() {
     return () => cancelAnimationFrame(raf)
   }, [displayedPoemIndex, updateActiveComment])
 
-  const handleSavePoem = (poem) => {
+  const handleSavePoem = (savedPoem) => {
     if (editingIndex !== null) {
       setPoems(prev => {
         const next = [...prev]
-        next[editingIndex] = poem
+        next[editingIndex] = savedPoem
         return next
       })
       setEditingIndex(null)
     } else {
       setPoems(prev => {
-        const next = [...prev, poem]
+        const next = [...prev, savedPoem]
         const newIndex = next.length - 1
         clearTimeout(transitionTimer.current)
         setSelectedPoemIndex(newIndex)
@@ -577,86 +645,97 @@ export default function App() {
     return `Lines ${nums[0]}–${nums[nums.length - 1]}`
   }
 
+  const selectorBar = (
+    <div className="selector-row">
+      <select
+        className="poem-selector"
+        value={selectedPoemIndex}
+        onChange={(e) => handlePoemChange(Number(e.target.value))}
+      >
+        {poems.map((p, i) => (
+          <option key={i} value={i}>{p.title}</option>
+        ))}
+      </select>
+      {mode === 'edit' && (
+        <>
+          <button className="add-poem-btn" onClick={() => { setEditingIndex(null); setShowForm(true) }}>
+            + Add Poem
+          </button>
+          <button className="edit-poem-btn" onClick={handleEditPoem}>
+            &#9998; Edit
+          </button>
+          <button className="json-btn" onClick={() => setShowExport(true)}>
+            &#11014; Export JSON
+          </button>
+          <button className="json-btn" onClick={() => setShowLoad(true)}>
+            &#11015; Load JSON
+          </button>
+        </>
+      )}
+      <button
+        className={`mode-toggle-btn${mode === 'edit' ? ' mode-toggle-active' : ''}`}
+        onClick={() => setMode(m => m === 'display' ? 'edit' : 'display')}
+      >
+        {mode === 'display' ? '&#9998; Edit Mode' : '✓ Done'}
+      </button>
+    </div>
+  )
+
   return (
     <>
-      <div className="app">
-        <div className="left-col">
-          <div className="poem-header">
-            <div className="selector-row">
-              <select
-                className="poem-selector"
-                value={selectedPoemIndex}
-                onChange={(e) => handlePoemChange(Number(e.target.value))}
-              >
-                {poems.map((p, i) => (
-                  <option key={i} value={i}>{p.title}</option>
-                ))}
-              </select>
-              {mode === 'edit' && (
-                <>
-                  <button className="add-poem-btn" onClick={() => { setEditingIndex(null); setShowForm(true) }}>
-                    + Add Poem
-                  </button>
-                  <button className="edit-poem-btn" onClick={handleEditPoem}>
-                    ✎ Edit
-                  </button>
-                  <button className="json-btn" onClick={() => setShowExport(true)}>
-                    ⬆ Export JSON
-                  </button>
-                  <button className="json-btn" onClick={() => setShowLoad(true)}>
-                    ⬇ Load JSON
-                  </button>
-                </>
-              )}
-              <button
-                className={`mode-toggle-btn${mode === 'edit' ? ' mode-toggle-active' : ''}`}
-                onClick={() => setMode(m => m === 'display' ? 'edit' : 'display')}
-              >
-                {mode === 'display' ? '✎ Edit Mode' : '✓ Done'}
-              </button>
-            </div>
-            <div className={`poem-fade${fading ? ' fading' : ''}`}>
-              <h1 className="poem-title">{poem.title}</h1>
-              <p className="poem-author">{poem.author}</p>
-            </div>
-          </div>
-          <div className={`poem-body poem-fade${fading ? ' fading' : ''}`}>
-            {poem.lines.map((line, i) => (
-              <div
-                key={i}
-                className={`poem-line${highlightedLines.has(i + 1) ? ' highlighted' : ''}`}
-              >
-                {line || ' '}
-              </div>
-            ))}
-          </div>
+      {poemLayout === 'annotated' ? (
+        <div className="app app-annotated">
+          <div className="annotated-topbar">{selectorBar}</div>
+          <AnnotatedLayout poem={poem} fading={fading} studentName={studentName} />
         </div>
-
-        <div className="right-wrapper">
-          <div className="right-col" ref={rightColRef}>
-            <div className="author-sticky">
-              <div className="comment-card author-card">
-                <p className="comment-text">Analysis by: {studentName}</p>
+      ) : (
+        <div className="app">
+          <div className="left-col">
+            <div className="poem-header">
+              {selectorBar}
+              <div className={`poem-fade${fading ? ' fading' : ''}`}>
+                <h1 className="poem-title">{poem.title}</h1>
+                <p className="poem-author">{poem.author}</p>
               </div>
             </div>
-            <div className={`poem-fade${fading ? ' fading' : ''}`}>
-              <div className="comments-spacer" />
-              {poem.comments.map((comment, i) => (
+            <div className={`poem-body poem-fade${fading ? ' fading' : ''}`}>
+              {poem.lines.map((line, i) => (
                 <div
                   key={i}
-                  ref={(el) => { commentRefs.current[i] = el }}
-                  className={`comment-card${activeCommentIndex === i ? ' active' : ''}`}
+                  className={`poem-line${highlightedLines.has(i + 1) ? ' highlighted' : ''}`}
                 >
-                  <div className="comment-badge">{lineBadge(comment)}</div>
-                  <p className="comment-text">{comment.text}</p>
+                  {line || ' '}
                 </div>
               ))}
-              <div className="comments-spacer" />
             </div>
           </div>
-          <div className="bottom-fade" />
+
+          <div className="right-wrapper">
+            <div className="right-col" ref={rightColRef}>
+              <div className="author-sticky">
+                <div className="comment-card author-card">
+                  <p className="comment-text">Analysis by: {studentName}</p>
+                </div>
+              </div>
+              <div className={`poem-fade${fading ? ' fading' : ''}`}>
+                <div className="comments-spacer" />
+                {poem.comments.map((comment, i) => (
+                  <div
+                    key={i}
+                    ref={(el) => { commentRefs.current[i] = el }}
+                    className={`comment-card${activeCommentIndex === i ? ' active' : ''}`}
+                  >
+                    <div className="comment-badge">{lineBadge(comment)}</div>
+                    <p className="comment-text">{comment.text}</p>
+                  </div>
+                ))}
+                <div className="comments-spacer" />
+              </div>
+            </div>
+            <div className="bottom-fade" />
+          </div>
         </div>
-      </div>
+      )}
 
       {showForm && (
         <PoemEntryModal

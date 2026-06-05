@@ -687,6 +687,147 @@
   margin: 0.5rem 0 0;
 }
 
+/* ── Presentation layout toggle (in modal) ── */
+
+.layout-toggle {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.layout-opt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 2px solid #d4d0c8;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: system-ui, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #555;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.layout-opt:hover {
+  border-color: #aaa;
+  background: #faf9f6;
+}
+
+.layout-opt-active {
+  border-color: #c4a030;
+  background: #fffbf0;
+  color: #8a6e1a;
+}
+
+.layout-opt-icon {
+  font-size: 1.1rem;
+  margin-bottom: 0.1rem;
+}
+
+.layout-opt-desc {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #999;
+}
+
+.layout-opt-active .layout-opt-desc {
+  color: #b08820;
+}
+
+/* ── Annotated scroll layout ── */
+
+.app-annotated {
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.annotated-topbar {
+  flex-shrink: 0;
+  padding: 0.75rem 2rem;
+  border-bottom: 1px solid #e0ddd6;
+  background: #faf9f6;
+}
+
+.annotated-view {
+  flex: 1;
+  overflow-y: auto;
+  background: #faf9f6;
+  padding: 3rem 2rem 6rem;
+}
+
+.annotated-view::-webkit-scrollbar { width: 6px; }
+.annotated-view::-webkit-scrollbar-thumb { background: #d0ccc4; border-radius: 3px; }
+
+.annotated-inner {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.annotated-poem-section {
+  margin-bottom: 2rem;
+}
+
+.annotated-poem-body {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1rem;
+  color: #2c2820;
+  margin-top: 1.5rem;
+}
+
+.annotated-divider {
+  border: none;
+  border-top: 1px solid #d4d0c8;
+  margin: 2.5rem 0;
+}
+
+.annotated-analysis-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.annotated-byline {
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #aaa;
+  margin: 0 0 0.5rem;
+}
+
+.annotated-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.annotated-quote {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border-left: 3px solid #c4a030;
+  background: #fffbf0;
+  border-radius: 0 6px 6px 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.97rem;
+  font-style: italic;
+  color: #3c3020;
+  line-height: 1.75;
+}
+
+.annotated-comment-text {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.97rem;
+  line-height: 1.8;
+  color: #3c3830;
+  margin: 0;
+}
+
 /* Modal footer */
 .modal-footer {
   display: flex;
