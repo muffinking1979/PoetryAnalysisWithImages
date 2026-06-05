@@ -687,6 +687,119 @@
   margin: 0.5rem 0 0;
 }
 
+/* ── Modal header with step dots ── */
+
+.modal-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.step-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: #d4d0c8;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.step-dot:hover {
+  background: #b0aca4;
+}
+
+.step-dot-active {
+  background: #c4a030;
+  transform: scale(1.25);
+}
+
+.step-dot-disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ── Step 3: Presentation style chooser ── */
+
+.step3-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.step3-hint {
+  font-family: system-ui, sans-serif;
+  font-size: 0.875rem;
+  color: #777;
+  margin: 0;
+}
+
+.layout-choices {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.layout-choice {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.65rem;
+  padding: 1rem;
+  background: #fff;
+  border: 2px solid #d4d0c8;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.layout-choice:hover {
+  border-color: #aaa;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+.layout-choice-active {
+  border-color: #c4a030;
+  box-shadow: 0 2px 14px rgba(196,160,48,0.18);
+}
+
+.layout-preview-svg {
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+  display: block;
+}
+
+.layout-choice-label {
+  font-family: system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.layout-choice-active .layout-choice-label {
+  color: #9a7818;
+}
+
+.layout-choice-desc {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #888;
+}
+
+.layout-choice-active .layout-choice-desc {
+  color: #b09030;
+}
+
 /* ── Presentation layout toggle (in modal) ── */
 
 .layout-toggle {

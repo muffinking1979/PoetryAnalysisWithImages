@@ -132,6 +132,76 @@ const studentName = "Alex Johnson"
 
 const FADE_MS = 300
 
+// ── Layout preview SVGs ─────────────────────────────────────────
+
+function SideBySidePreview({ active }) {
+  const border = active ? '#c4a030' : '#d4d0c8'
+  const bg = active ? '#fffbf0' : '#f5f3ee'
+  const lineL = active ? '#b8a88a' : '#d0ccc4'
+  const lineR = active ? '#c4a030' : '#d0ccc4'
+  const hlL   = active ? '#fde99a' : '#e8e5df'
+  return (
+    <svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" className="layout-preview-svg">
+      {/* outer frame */}
+      <rect x="1" y="1" width="218" height="128" rx="6" fill={bg} stroke={border} strokeWidth="1.5"/>
+      {/* divider */}
+      <line x1="110" y1="1" x2="110" y2="129" stroke={border} strokeWidth="1"/>
+      {/* left col label */}
+      <text x="14" y="16" fontSize="7" fill={active ? '#a07820' : '#aaa'} fontFamily="Georgia,serif" fontStyle="italic">Poem</text>
+      {/* poem lines — left */}
+      {[24,32,40,48,56,64].map((y, i) => (
+        <rect key={i} x="14" y={y} width={i === 2 ? 60 : i === 4 ? 55 : 75} height="5" rx="2"
+          fill={i === 1 || i === 2 ? hlL : lineL}/>
+      ))}
+      {/* right col label */}
+      <text x="118" y="16" fontSize="7" fill={active ? '#a07820' : '#aaa'} fontFamily="sans-serif">Comments</text>
+      {/* comment cards — right */}
+      <rect x="118" y="22" width="88" height="28" rx="3" fill={active ? '#fff' : '#eceae4'} stroke={lineR} strokeWidth="1.5"/>
+      <rect x="121" y="26" width="40" height="4" rx="2" fill={lineR} opacity="0.6"/>
+      <rect x="121" y="33" width="80" height="3" rx="2" fill={lineR} opacity="0.35"/>
+      <rect x="121" y="39" width="65" height="3" rx="2" fill={lineR} opacity="0.35"/>
+      <rect x="118" y="56" width="88" height="28" rx="3" fill={active ? '#fffbf0' : '#eceae4'} stroke={active ? '#e0c87a' : '#d4d0c8'} strokeWidth="1"/>
+      <rect x="121" y="60" width="40" height="4" rx="2" fill={active ? '#e0c87a' : '#d0ccc4'} opacity="0.5"/>
+      <rect x="121" y="67" width="80" height="3" rx="2" fill={lineL} opacity="0.3"/>
+      <rect x="121" y="73" width="55" height="3" rx="2" fill={lineL} opacity="0.3"/>
+    </svg>
+  )
+}
+
+function AnnotatedPreview({ active }) {
+  const border = active ? '#c4a030' : '#d4d0c8'
+  const bg = active ? '#fffbf0' : '#f5f3ee'
+  const lineC = active ? '#b8a88a' : '#d0ccc4'
+  const accent = active ? '#c4a030' : '#bbb'
+  return (
+    <svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" className="layout-preview-svg">
+      {/* outer frame */}
+      <rect x="1" y="1" width="218" height="128" rx="6" fill={bg} stroke={border} strokeWidth="1.5"/>
+      {/* centered column guide */}
+      <rect x="30" y="1" width="160" height="128" rx="0" fill="rgba(0,0,0,0.018)"/>
+      {/* title */}
+      <rect x="55" y="10" width="110" height="7" rx="3" fill={active ? '#c4a030' : '#c8c4bc'} opacity="0.55"/>
+      {/* author */}
+      <rect x="80" y="20" width="60" height="4" rx="2" fill={lineC} opacity="0.5"/>
+      {/* poem lines */}
+      {[30,37,44,51].map((y, i) => (
+        <rect key={i} x="35" y={y} width={[120,95,110,75][i]} height="4" rx="2" fill={lineC} opacity="0.7"/>
+      ))}
+      {/* divider */}
+      <line x1="35" y1="62" x2="185" y2="62" stroke={border} strokeWidth="0.75" strokeDasharray="3 2"/>
+      {/* block quote bar */}
+      <rect x="35" y="70" width="3" height="20" rx="1.5" fill={accent}/>
+      {/* quoted lines */}
+      <rect x="42" y="72" width="90" height="4" rx="2" fill={accent} opacity="0.35"/>
+      <rect x="42" y="80" width="70" height="4" rx="2" fill={accent} opacity="0.35"/>
+      {/* analysis text */}
+      <rect x="35" y="96" width="150" height="3.5" rx="2" fill={lineC} opacity="0.5"/>
+      <rect x="35" y="103" width="135" height="3.5" rx="2" fill={lineC} opacity="0.5"/>
+      <rect x="35" y="110" width="100" height="3.5" rx="2" fill={lineC} opacity="0.5"/>
+    </svg>
+  )
+}
+
 // ── Poem Entry Modal ─────────────────────────────────────────────
 
 function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
@@ -236,56 +306,42 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
   const displaySelected = dragPreview.size > 0 ? dragPreview : selectedLines
   const canProceedStep1 = title.trim() && poemText.trim()
 
+  const stepTitles = ['Edit Poem', 'Edit Comments', 'Presentation Style']
+  const stepTitle = isEditing
+    ? stepTitles[step - 1]
+    : ['Enter Poem', 'Add Comments', 'Presentation Style'][step - 1]
+
   return (
     <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="modal">
+
+        {/* Header with step indicators */}
         <div className="modal-header">
-          <h2>{step === 1 ? (isEditing ? 'Edit Poem' : 'Enter Poem') : (isEditing ? 'Edit Comments' : 'Add Comments')}</h2>
+          <div className="modal-header-left">
+            <h2>{stepTitle}</h2>
+            <div className="step-dots">
+              {[1,2,3].map(n => (
+                <button key={n} className={`step-dot${step === n ? ' step-dot-active' : ''}${n === 1 || (n === 2) || (n === 3 && canProceedStep1) ? '' : ' step-dot-disabled'}`}
+                  onClick={() => { if (n === 1 || n === 2 || (n === 3 && canProceedStep1)) setStep(n) }}
+                  title={['Poem text', 'Comments', 'Presentation'][n-1]}
+                />
+              ))}
+            </div>
+          </div>
           <button className="modal-close" onClick={onClose} aria-label="Close">&times;</button>
         </div>
 
+        {/* Step 1: Poem text */}
         {step === 1 && (
           <>
             <div className="modal-body">
               <div className="form-group">
                 <label>Title</label>
-                <input
-                  value={title}
-                  onChange={e => setTitle(e.target.value)}
-                  placeholder="Poem title"
-                  autoFocus
-                />
+                <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Poem title" autoFocus />
               </div>
               <div className="form-group">
                 <label>Author</label>
-                <input
-                  value={author}
-                  onChange={e => setAuthor(e.target.value)}
-                  placeholder="Author name"
-                />
-              </div>
-              <div className="form-group">
-                <label>Presentation Style</label>
-                <div className="layout-toggle">
-                  <button
-                    type="button"
-                    className={`layout-opt${layout === 'side-by-side' ? ' layout-opt-active' : ''}`}
-                    onClick={() => setLayout('side-by-side')}
-                  >
-                    <span className="layout-opt-icon">&#9638;</span>
-                    Side by Side
-                    <span className="layout-opt-desc">Poem on left, scrolling comments on right</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`layout-opt${layout === 'annotated' ? ' layout-opt-active' : ''}`}
-                    onClick={() => setLayout('annotated')}
-                  >
-                    <span className="layout-opt-icon">&#9776;</span>
-                    Annotated Scroll
-                    <span className="layout-opt-desc">Poem then analysis blocks, single column</span>
-                  </button>
-                </div>
+                <input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author name" />
               </div>
               <div className="form-group">
                 <label>Poem Text</label>
@@ -300,17 +356,17 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
             <div className="modal-footer">
               <button className="btn-secondary" onClick={onClose}>Cancel</button>
               <button className="btn-primary" disabled={!canProceedStep1} onClick={() => setStep(2)}>
-                Add Comments &rarr;
+                Comments &rarr;
               </button>
             </div>
           </>
         )}
 
+        {/* Step 2: Comments */}
         {step === 2 && (
           <>
             <div className="modal-body-step2">
               <div className="step2-layout">
-
                 <div className="line-picker">
                   <p className="picker-hint">Click a line to toggle &middot; Drag to select a range</p>
                   <div className="picker-lines">
@@ -358,7 +414,6 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
                       Add Comment
                     </button>
                   </div>
-
                   <div className="added-comments">
                     {comments.length === 0 ? (
                       <p className="no-comments">No comments yet. Select lines above and add your analysis.</p>
@@ -373,17 +428,55 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
                     )}
                   </div>
                 </div>
-
               </div>
             </div>
             <div className="modal-footer">
               <button className="btn-secondary" onClick={() => setStep(1)}>&larr; Back</button>
+              <button className="btn-primary" onClick={() => setStep(3)}>
+                Presentation &rarr;
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* Step 3: Presentation Style */}
+        {step === 3 && (
+          <>
+            <div className="modal-body step3-body">
+              <p className="step3-hint">Choose how this poem is displayed to readers.</p>
+              <div className="layout-choices">
+
+                <button
+                  type="button"
+                  className={`layout-choice${layout === 'side-by-side' ? ' layout-choice-active' : ''}`}
+                  onClick={() => setLayout('side-by-side')}
+                >
+                  <SideBySidePreview active={layout === 'side-by-side'} />
+                  <div className="layout-choice-label">Side by Side</div>
+                  <div className="layout-choice-desc">Poem on the left, comments scroll on the right. The active comment highlights the lines it references.</div>
+                </button>
+
+                <button
+                  type="button"
+                  className={`layout-choice${layout === 'annotated' ? ' layout-choice-active' : ''}`}
+                  onClick={() => setLayout('annotated')}
+                >
+                  <AnnotatedPreview active={layout === 'annotated'} />
+                  <div className="layout-choice-label">Annotated Scroll</div>
+                  <div className="layout-choice-desc">Single centered column. The full poem appears first, then each comment is shown as a block quote with analysis beneath.</div>
+                </button>
+
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button className="btn-secondary" onClick={() => setStep(2)}>&larr; Back</button>
               <button className="btn-primary" onClick={handleSave}>
                 {isEditing ? 'Update Poem' : 'Save Poem'}
               </button>
             </div>
           </>
         )}
+
       </div>
     </div>
   )
