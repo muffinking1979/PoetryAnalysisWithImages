@@ -265,15 +265,6 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
                 />
               </div>
               <div className="form-group">
-                <label>Poem Text</label>
-                <textarea
-                  value={poemText}
-                  onChange={e => setPoemText(e.target.value)}
-                  placeholder={"Enter the poem here — one line per line.\nLeave a blank line between stanzas."}
-                  rows={14}
-                />
-              </div>
-              <div className="form-group">
                 <label>Presentation Style</label>
                 <div className="layout-toggle">
                   <button
@@ -295,6 +286,15 @@ function PoemEntryModal({ onClose, onSave, initialPoem = null }) {
                     <span className="layout-opt-desc">Poem then analysis blocks, single column</span>
                   </button>
                 </div>
+              </div>
+              <div className="form-group">
+                <label>Poem Text</label>
+                <textarea
+                  value={poemText}
+                  onChange={e => setPoemText(e.target.value)}
+                  placeholder={"Enter the poem here — one line per line.\nLeave a blank line between stanzas."}
+                  rows={14}
+                />
               </div>
             </div>
             <div className="modal-footer">
