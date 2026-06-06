@@ -80,6 +80,12 @@
   color: #1a1000;
 }
 
+.word-highlighted {
+  background-color: #fde99a;
+  color: #1a1000;
+  border-radius: 2px;
+}
+
 .poem-fade {
   transition: opacity 0.3s ease;
 }
@@ -548,6 +554,30 @@
   border-radius: 6px;
   border-left: 3px solid #c4a030;
   padding: 0.65rem 0.9rem;
+  cursor: grab;
+}
+
+.added-comment:active {
+  cursor: grabbing;
+}
+
+.added-comment-drag-over {
+  border-top: 2px solid #c4a030;
+  margin-top: -2px;
+}
+
+.drag-handle {
+  float: right;
+  color: #ccc;
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: grab;
+  user-select: none;
+  letter-spacing: -2px;
+}
+
+.drag-handle:hover {
+  color: #999;
 }
 
 .added-comment-badge {
@@ -557,7 +587,6 @@
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: #c4a030;
-  margin-bottom: 0.25rem;
 }
 
 .added-comment-text {
@@ -566,6 +595,81 @@
   color: #3c3830;
   margin: 0 0 0.4rem;
   line-height: 1.6;
+}
+
+.comment-btn-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.comment-btn-row .btn-add-comment {
+  margin-top: 0;
+}
+
+.btn-advanced {
+  font-family: system-ui, sans-serif;
+  font-size: 0.82rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid #bbb;
+  background: none;
+  color: #666;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.btn-advanced:hover {
+  background: rgba(0,0,0,0.05);
+  border-color: #888;
+  color: #333;
+}
+
+.btn-advanced-active {
+  background: #fffbf0;
+  border-color: #c4a030;
+  color: #a07820;
+}
+
+.btn-advanced-active:hover {
+  background: #fff7e0;
+  border-color: #a07820;
+  color: #7a5a10;
+}
+
+/* ── Word picker (advanced mode) ── */
+
+.word-picker .picker-line {
+  cursor: default;
+}
+
+.picker-linewords {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.88rem;
+  color: #3c3830;
+  line-height: 1.7;
+}
+
+.picker-word {
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0 1px;
+  transition: background 0.1s;
+}
+
+.picker-word:hover {
+  background: #f0e8c0;
+}
+
+.picker-word-selected {
+  background: #fde99a;
+  color: #1a1000;
+}
+
+.picker-word-selected:hover {
+  background: #fad060;
 }
 
 .btn-remove {
@@ -939,6 +1043,364 @@
   line-height: 1.8;
   color: #3c3830;
   margin: 0;
+}
+
+/* ── Scroll Reveal layout ── */
+
+.app-scroll-reveal {
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scroll-reveal-topbar {
+  flex-shrink: 0;
+  padding: 0.75rem 2rem;
+  border-bottom: 1px solid #e0ddd6;
+  background: #faf9f6;
+  z-index: 10;
+}
+
+.scroll-reveal-view {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #faf9f6;
+  position: relative;
+  cursor: default;
+  user-select: none;
+}
+
+/* Left and right side panels */
+.scroll-reveal-side {
+  flex: 1;
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* All comments in a side panel stack in the same spot */
+.scroll-reveal-comment {
+  position: absolute;
+  width: calc(100% - 3rem);
+  max-width: 320px;
+  padding: 1.4rem 1.6rem;
+  background: #fff;
+  border-radius: 10px;
+  border-left: 3px solid #c4a030;
+  box-shadow: 0 2px 18px rgba(0, 0, 0, 0.08);
+  will-change: opacity;
+}
+
+/* Left side: anchor comment to the right edge (close to poem) */
+.scroll-reveal-left-side .scroll-reveal-comment {
+  right: 1.5rem;
+  left: auto;
+  border-left: none;
+  border-right: 3px solid #c4a030;
+}
+
+/* Right side: anchor comment to the left edge (close to poem) */
+.scroll-reveal-right-side .scroll-reveal-comment {
+  left: 1.5rem;
+  right: auto;
+}
+
+/* Center poem column */
+.scroll-reveal-poem {
+  flex-shrink: 0;
+  width: 36%;
+  max-width: 460px;
+  min-width: 280px;
+  padding: 2rem 1.5rem;
+  overflow-y: auto;
+  max-height: 100%;
+  box-sizing: border-box;
+}
+
+.scroll-reveal-poem::-webkit-scrollbar { width: 4px; }
+.scroll-reveal-poem::-webkit-scrollbar-thumb { background: #d0ccc4; border-radius: 2px; }
+
+/* Progress dots at bottom center */
+.scroll-reveal-progress {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.scroll-reveal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d4d0c8;
+  transition: background 0.35s ease, transform 0.35s ease;
+}
+
+.scroll-reveal-dot.active {
+  background: #c4a030;
+  transform: scale(1.3);
+}
+
+/* Scroll hint that fades in and out — anchored to bottom of each side column */
+.scroll-reveal-hint {
+  position: absolute;
+  bottom: 3.25rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  color: #bbb;
+  white-space: nowrap;
+  animation: scroll-hint-pulse 2s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes scroll-hint-pulse {
+  from { opacity: 0.35; }
+  to { opacity: 0.85; }
+}
+
+/* ── "The End" cards — per layout ──────────────────────────────── */
+
+/* Side-by-side: appears as a comment card, centred italic text */
+.side-by-side-the-end {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  color: #c4a030;
+  text-align: center;
+  padding: 1.5rem 1rem 0.5rem;
+  letter-spacing: 0.04em;
+}
+
+/* Annotated: centred, separated by a little space */
+.annotated-the-end {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.3rem;
+  color: #c4a030;
+  text-align: center;
+  padding: 3rem 1rem 4rem;
+  letter-spacing: 0.04em;
+}
+
+/* Scroll Reveal: sits at bottom of each side column, fades in like a comment */
+.scroll-reveal-the-end {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.3rem;
+  color: #c4a030;
+  letter-spacing: 0.05em;
+  text-align: center;
+  padding: 2rem 1rem;
+  pointer-events: none;
+}
+
+/* ── Cinematic Scroll Layout ─────────────────────────────────── */
+
+.app-cinematic {
+  flex-direction: column;
+  background: #16130e;
+}
+
+.cinematic-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 0.65rem 1.5rem;
+  background: rgba(22, 19, 14, 0.85);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(196, 160, 48, 0.2);
+}
+
+.cinematic-topbar .poem-selector {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(196, 160, 48, 0.35);
+  color: #e8d8a0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c4a030' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.cinematic-topbar .btn-secondary,
+.cinematic-topbar .btn-primary {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.9rem;
+}
+
+.cinematic-topbar .btn-secondary {
+  background: transparent;
+  border-color: rgba(196, 160, 48, 0.35);
+  color: #c4a030;
+}
+
+.cinematic-topbar .btn-secondary:hover {
+  background: rgba(196, 160, 48, 0.1);
+}
+
+.cinematic-view {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #16130e;
+}
+
+/* All cards are absolutely centered, shifted by inline transform */
+.cinematic-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(320px, 52vw, 720px);
+  will-change: transform;
+}
+
+.cinematic-title-card {
+  text-align: center;
+  padding: 3rem 2.5rem;
+}
+
+.cinematic-poem-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  font-weight: normal;
+  color: #f5e8c0;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.6rem;
+}
+
+.cinematic-poem-author {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.95rem, 1.8vw, 1.2rem);
+  color: #c4a030;
+  font-style: italic;
+  margin: 0;
+}
+
+.cinematic-stanza-card {
+  padding: 2rem 2.5rem;
+  background: rgba(255, 248, 225, 0.06);
+  border: 1px solid rgba(196, 160, 48, 0.18);
+  border-radius: 10px;
+}
+
+.cinematic-end-card {
+  padding: 3rem 3rem;
+  text-align: center;
+}
+
+.cinematic-end-text {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-style: italic;
+  color: #c4a030;
+  margin: 0;
+  letter-spacing: 0.04em;
+}
+
+.cinematic-byline-card {
+  padding: 2.5rem 3rem;
+  text-align: center;
+}
+
+.cinematic-byline-text {
+  font-family: sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(196, 160, 48, 0.6);
+  margin: 0 0 0.5rem;
+}
+
+.cinematic-byline-name {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-style: italic;
+  color: #f5e8c0;
+  margin: 0;
+}
+
+.cinematic-lines-card {
+  padding: 1.5rem 2rem;
+  background: rgba(255, 248, 225, 0.08);
+  border: 1px solid rgba(196, 160, 48, 0.25);
+  border-radius: 8px;
+}
+
+.cinematic-comment-card {
+  padding: 1.4rem 1.8rem 1.4rem 1.8rem;
+  background: #faf5e8;
+  border-radius: 8px;
+  border-left: 4px solid #c4a030;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+  width: clamp(280px, 46vw, 660px);
+}
+
+.cinematic-poem-line {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.9rem, 1.6vw, 1.15rem);
+  line-height: 1.75;
+  color: #ede0b8;
+  white-space: pre-wrap;
+}
+
+.cinematic-poem-line-hl {
+  color: #fde99a;
+}
+
+.cinematic-comment-text {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.88rem, 1.45vw, 1.05rem);
+  line-height: 1.7;
+  color: #2c2820;
+  margin: 0;
+}
+
+/* Progress dots */
+.cinematic-progress {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 10;
+}
+
+.cinematic-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(196, 160, 48, 0.25);
+  transition: background 0.35s ease, transform 0.35s ease;
+}
+
+.cinematic-dot.active {
+  background: #c4a030;
+  transform: scale(1.4);
+}
+
+/* Scroll hint */
+.cinematic-hint {
+  position: fixed;
+  bottom: 3.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.78rem;
+  font-family: sans-serif;
+  color: rgba(196, 160, 48, 0.6);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  animation: scroll-hint-pulse 2s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 10;
 }
 
 /* Modal footer */
